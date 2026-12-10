@@ -20,7 +20,6 @@ import {
   Maximize2,
   Bot,
   Container,
-  Camera,
   ArrowUpRight,
   Activity,
   Cpu,
@@ -32,9 +31,7 @@ import {
   ChevronDown,
   ShieldCheck,
   Sparkle,
-  Upload,
   Plus,
-  Image as ImageIcon,
   ZoomIn,
   Lock,
   Unlock,
@@ -57,6 +54,7 @@ const PROFILE = {
   visaStatus: 'Visit Visa',
   email: 'Mahdaouf123@gmail.com',
   phone: '+971 582635345',
+  photoUrl: '/Aouf-photo.jpeg',
   educationShort: 'B.Tech CSE • NMAMIT',
   educationFull:
     'Bachelor of Technology in Computer Science & Engineering from Nitte Mahalinga Adyanthaya Memorial Institute of Technology (NMAMIT), India (Aug 2022 – May 2026). Focused on cloud architecture, distributed systems, and machine learning.',
@@ -585,7 +583,7 @@ const EXPERIENCE_ITEMS = [
     company: 'Marvix Solutions',
     location: 'Hyderabad, India',
     period: 'May 2025 — Aug 2026',
-    defaultImage: 'experience/marvix-solutions.jpg',
+    imageUrl: '/Marvix.png',
     bullets: [
       'Built and maintained automated CI/CD pipelines for application builds, automated testing, and multi-environment deployments.',
       'Provisioned and updated scalable AWS infrastructure using modular Terraform configurations.',
@@ -683,7 +681,7 @@ const CERTIFICATIONS = [
     issuer: 'Google Cloud',
     badgeCode: 'GCP-RAI-2025',
     domain: 'AI Governance',
-    defaultImage: 'certificates/google-responsible-ai.jpg',
+    imageUrl: '/Responsible_AI.png',
     accentFrom: '#22d3ee',
     accentTo: '#34d399',
     description:
@@ -696,7 +694,7 @@ const CERTIFICATIONS = [
     issuer: 'DevOps & AI Specialization',
     badgeCode: 'DEVOPS-AI-PRO',
     domain: 'DevOps & AI',
-    defaultImage: 'certificates/decoding-devops-ai.jpg',
+    imageUrl: '/DevOps.png',
     accentFrom: '#6366f1',
     accentTo: '#22d3ee',
     description:
@@ -709,7 +707,7 @@ const CERTIFICATIONS = [
     issuer: 'Business Intelligence Certification',
     badgeCode: 'PBI-DM-2025',
     domain: 'Data & Analytics',
-    defaultImage: 'certificates/power-bi-modelling.jpg',
+    imageUrl: '/PowerBI.png',
     accentFrom: '#34d399',
     accentTo: '#6366f1',
     description:
@@ -1415,20 +1413,14 @@ function InteractiveStarfieldBackground() {
 // TOP-RIGHT HANGING MODERN GLASS LANYARD ID CARD
 // ============================================================================
 
-function FloatingCorporateLanyardBadge({
-  isOpen,
-  onClose,
-  onCopy,
-  customPhoto,
-  onUploadClick
-}) {
+function FloatingCorporateLanyardBadge({ isOpen, onClose, onCopy }) {
   const [minimized, setMinimized] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [imgError, setImgError] = useState(false);
 
   if (!isOpen) return null;
 
-  const photoSrc = customPhoto || (!imgError ? 'Aouf-photo.jpeg' : null);
+  const photoSrc = !imgError && PROFILE.photoUrl ? PROFILE.photoUrl : null;
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1494,7 +1486,7 @@ function FloatingCorporateLanyardBadge({
 
           <div className="p-4 space-y-3.5">
             <div className="flex items-center gap-3.5">
-              <div className="relative group w-20 h-24 rounded-xl overflow-hidden border border-cyan-400/40 bg-slate-900 shrink-0 shadow-md">
+              <div className="relative w-20 h-24 rounded-xl overflow-hidden border border-cyan-400/40 bg-slate-900 shrink-0 shadow-md">
                 {photoSrc ? (
                   <img
                     src={photoSrc}
@@ -1507,16 +1499,6 @@ function FloatingCorporateLanyardBadge({
                     <span className="text-lg font-black">IA</span>
                   </div>
                 )}
-
-                <button
-                  type="button"
-                  onClick={onUploadClick}
-                  className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-1 text-[10px] font-mono text-cyan-200 transition-opacity cursor-pointer"
-                  title="Update Photo"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Photo</span>
-                </button>
               </div>
 
               <div className="flex-1 min-w-0 space-y-1">
@@ -1562,9 +1544,9 @@ function FloatingCorporateLanyardBadge({
 // CERTIFICATE VISUAL ARTWORK & MODALS
 // ============================================================================
 
-function CertificateVisualArtwork({ cert, imageUrl }) {
+function CertificateVisualArtwork({ cert }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const resolvedSrc = imageUrl || (!imgFailed && cert.defaultImage ? cert.defaultImage : null);
+  const resolvedSrc = !imgFailed && cert.imageUrl ? cert.imageUrl : null;
 
   if (resolvedSrc) {
     return (
@@ -1606,7 +1588,7 @@ function CertificateVisualArtwork({ cert, imageUrl }) {
   );
 }
 
-function CertificateModal({ cert, imageUrl, isOwner, onUploadClick, onClose }) {
+function CertificateModal({ cert, onClose }) {
   if (!cert) return null;
 
   return (
@@ -1634,26 +1616,13 @@ function CertificateModal({ cert, imageUrl, isOwner, onUploadClick, onClose }) {
         </div>
 
         <div className="aspect-[16/9] w-full bg-[#050811] border-b border-white/10 relative">
-          <CertificateVisualArtwork cert={cert} imageUrl={imageUrl} />
+          <CertificateVisualArtwork cert={cert} />
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-xl font-bold text-white">{cert.title}</h3>
-              <p className="text-xs font-mono text-cyan-300 mt-1">{cert.domain}</p>
-            </div>
-
-            {isOwner && (
-              <button
-                type="button"
-                onClick={() => onUploadClick(cert.id)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono font-bold text-xs cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>{imageUrl ? 'Replace Image' : 'Upload Certificate Image'}</span>
-              </button>
-            )}
+          <div>
+            <h3 className="text-xl font-bold text-white">{cert.title}</h3>
+            <p className="text-xs font-mono text-cyan-300 mt-1">{cert.domain}</p>
           </div>
 
           <p className="text-sm text-slate-300 leading-relaxed">{cert.description}</p>
@@ -1681,17 +1650,9 @@ function AddCertificateModal({ isOpen, onClose, onAdd }) {
   const [badgeCode, setBadgeCode] = useState('');
   const [description, setDescription] = useState('');
   const [skillsText, setSkillsText] = useState('');
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [imagePath, setImagePath] = useState('');
 
   if (!isOpen) return null;
-
-  const handleFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setPreviewUrl(reader.result);
-    reader.readAsDataURL(file);
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -1714,7 +1675,7 @@ function AddCertificateModal({ isOpen, onClose, onAdd }) {
         description.trim() ||
         'Verified technical certification demonstrating practical expertise in cloud and AI workflows.',
       skills: skills.length > 0 ? skills : ['Cloud', 'DevOps', 'Automation'],
-      imageUrl: previewUrl
+      imageUrl: imagePath.trim() || null
     });
 
     setTitle('');
@@ -1722,7 +1683,7 @@ function AddCertificateModal({ isOpen, onClose, onAdd }) {
     setBadgeCode('');
     setDescription('');
     setSkillsText('');
-    setPreviewUrl(null);
+    setImagePath('');
     onClose();
   };
 
@@ -1810,13 +1771,15 @@ function AddCertificateModal({ isOpen, onClose, onAdd }) {
 
         <div>
           <label className="block text-xs font-mono text-slate-400 mb-1">
-            Certificate Image (optional)
+            Certificate Image Path / URL (optional)
           </label>
-          <label className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-cyan-400/40 text-xs font-mono text-cyan-300 cursor-pointer">
-            <ImageIcon className="w-4 h-4" />
-            <span>{previewUrl ? 'Image Selected (Click to Change)' : 'Choose Certificate Image'}</span>
-            <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
-          </label>
+          <input
+            type="text"
+            value={imagePath}
+            onChange={(e) => setImagePath(e.target.value)}
+            placeholder="e.g., /AWS_SAA.png"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none"
+          />
         </div>
 
         <div>
@@ -1845,15 +1808,9 @@ function AddCertificateModal({ isOpen, onClose, onAdd }) {
 // EXPERIENCE VISUAL BANNER & MODALS
 // ============================================================================
 
-function ExperienceVisualBanner({
-  experience,
-  imageUrl,
-  isOwner,
-  onUploadClick,
-  onInspect
-}) {
+function ExperienceVisualBanner({ experience, onInspect }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const resolvedSrc = imageUrl || (!imgFailed && experience.defaultImage ? experience.defaultImage : null);
+  const resolvedSrc = !imgFailed && experience.imageUrl ? experience.imageUrl : null;
 
   return (
     <div
@@ -1901,29 +1858,15 @@ function ExperienceVisualBanner({
       <div className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
         <ZoomIn className="w-3.5 h-3.5" />
       </div>
-
-      {isOwner && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onUploadClick(experience.id);
-          }}
-          className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 border border-white/15 text-[10px] font-mono font-semibold backdrop-blur-md transition-colors cursor-pointer"
-        >
-          <Upload className="w-3 h-3" />
-          <span>{resolvedSrc ? 'Change Image' : 'Upload Image'}</span>
-        </button>
-      )}
     </div>
   );
 }
 
-function ExperienceModal({ experience, imageUrl, isOwner, onUploadClick, onClose }) {
+function ExperienceModal({ experience, onClose }) {
   const [imgFailed, setImgFailed] = useState(false);
   if (!experience) return null;
 
-  const resolvedSrc = imageUrl || (!imgFailed && experience.defaultImage ? experience.defaultImage : null);
+  const resolvedSrc = !imgFailed && experience.imageUrl ? experience.imageUrl : null;
 
   return (
     <div
@@ -1964,31 +1907,18 @@ function ExperienceModal({ experience, imageUrl, isOwner, onUploadClick, onClose
                 {experience.role} — {experience.company}
               </div>
               <div className="text-xs font-mono text-slate-400">
-                Upload an image in Owner Mode or add it to public/experience/ in VS Code
+                Set imageUrl in EXPERIENCE_ITEMS or place image in public/
               </div>
             </div>
           )}
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-xl font-bold text-white">{experience.role}</h3>
-              <p className="text-xs font-mono text-cyan-300">
-                {experience.company} • {experience.location}
-              </p>
-            </div>
-
-            {isOwner && (
-              <button
-                type="button"
-                onClick={() => onUploadClick(experience.id)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono font-bold text-xs cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>{resolvedSrc ? 'Replace Image' : 'Upload Experience Image'}</span>
-              </button>
-            )}
+          <div>
+            <h3 className="text-xl font-bold text-white">{experience.role}</h3>
+            <p className="text-xs font-mono text-cyan-300">
+              {experience.company} • {experience.location}
+            </p>
           </div>
         </div>
       </div>
@@ -2173,17 +2103,9 @@ function AddExperienceModal({ isOpen, onClose, onAdd }) {
   const [location, setLocation] = useState('');
   const [period, setPeriod] = useState('');
   const [bulletsText, setBulletsText] = useState('');
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [imagePath, setImagePath] = useState('');
 
   if (!isOpen) return null;
-
-  const handleFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setPreviewUrl(reader.result);
-    reader.readAsDataURL(file);
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -2200,7 +2122,7 @@ function AddExperienceModal({ isOpen, onClose, onAdd }) {
       company: company.trim(),
       location: location.trim() || 'UAE / Remote',
       period: period.trim() || '2026 — Present',
-      imageUrl: previewUrl,
+      imageUrl: imagePath.trim() || null,
       bullets:
         bullets.length > 0
           ? bullets
@@ -2212,7 +2134,7 @@ function AddExperienceModal({ isOpen, onClose, onAdd }) {
     setLocation('');
     setPeriod('');
     setBulletsText('');
-    setPreviewUrl(null);
+    setImagePath('');
     onClose();
   };
 
@@ -2287,13 +2209,15 @@ function AddExperienceModal({ isOpen, onClose, onAdd }) {
 
         <div>
           <label className="block text-xs font-mono text-slate-400 mb-1">
-            Experience / Workplace Image (optional)
+            Experience Image Path / URL (optional)
           </label>
-          <label className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-cyan-400/40 text-xs font-mono text-cyan-300 cursor-pointer">
-            <ImageIcon className="w-4 h-4" />
-            <span>{previewUrl ? 'Image Selected (Click to Change)' : 'Choose Experience Image'}</span>
-            <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
-          </label>
+          <input
+            type="text"
+            value={imagePath}
+            onChange={(e) => setImagePath(e.target.value)}
+            placeholder="e.g., /CompanyBanner.png"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none"
+          />
         </div>
 
         <div>
@@ -2541,15 +2465,6 @@ export default function App() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sending, setSending] = useState(false);
 
-  const [customPhoto, setCustomPhoto] = useState(() => {
-    try {
-      return localStorage.getItem('aouf_id_photo') || null;
-    } catch {
-      return null;
-    }
-  });
-  const photoInputRef = useRef(null);
-
   const [customExperiences, setCustomExperiences] = useState(() => {
     try {
       const saved = localStorage.getItem('aouf_custom_experiences');
@@ -2558,20 +2473,8 @@ export default function App() {
       return [];
     }
   });
-  const [experienceImages, setExperienceImages] = useState(() => {
-    try {
-      const saved = localStorage.getItem('aouf_experience_images');
-      if (saved) return JSON.parse(saved);
-      const legacy = localStorage.getItem('aouf_experience_image');
-      return legacy ? { 'exp-marvix': legacy } : {};
-    } catch {
-      return {};
-    }
-  });
   const [selectedExperience, setSelectedExperience] = useState(null);
   const [addExpModalOpen, setAddExpModalOpen] = useState(false);
-  const [uploadingExpId, setUploadingExpId] = useState(null);
-  const expFileInputRef = useRef(null);
 
   const [customCerts, setCustomCerts] = useState(() => {
     try {
@@ -2581,40 +2484,8 @@ export default function App() {
       return [];
     }
   });
-  const [certImages, setCertImages] = useState(() => {
-    try {
-      const saved = localStorage.getItem('aouf_cert_images');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
   const [selectedCert, setSelectedCert] = useState(null);
   const [addCertModalOpen, setAddCertModalOpen] = useState(false);
-  const [uploadingCertId, setUploadingCertId] = useState(null);
-  const certFileInputRef = useRef(null);
-
-  const triggerExpImageUpload = (expId) => {
-    setUploadingExpId(expId);
-    expFileInputRef.current?.click();
-  };
-
-  const handleExpImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !uploadingExpId) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const updated = { ...experienceImages, [uploadingExpId]: reader.result };
-      setExperienceImages(updated);
-      try {
-        localStorage.setItem('aouf_experience_images', JSON.stringify(updated));
-      } catch {
-        // Ignore storage quota issues
-      }
-      showToast('Experience image updated');
-    };
-    reader.readAsDataURL(file);
-  };
 
   const handleAddProject = (newProj) => {
     const updated = [...customProjects, newProj];
@@ -2628,22 +2499,12 @@ export default function App() {
   };
 
   const handleAddExperience = (newExp) => {
-    const { imageUrl, ...expRecord } = newExp;
-    const updated = [...customExperiences, expRecord];
+    const updated = [...customExperiences, newExp];
     setCustomExperiences(updated);
     try {
       localStorage.setItem('aouf_custom_experiences', JSON.stringify(updated));
     } catch {
       // Ignore storage quota issues
-    }
-    if (imageUrl) {
-      const updatedImgs = { ...experienceImages, [expRecord.id]: imageUrl };
-      setExperienceImages(updatedImgs);
-      try {
-        localStorage.setItem('aouf_experience_images', JSON.stringify(updatedImgs));
-      } catch {
-        // Ignore storage quota issues
-      }
     }
     showToast('New experience added');
   };
@@ -2653,66 +2514,13 @@ export default function App() {
     showToast(`${label} copied to clipboard`);
   };
 
-  const triggerPhotoUpload = () => {
-    photoInputRef.current?.click();
-  };
-
-  const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result;
-      setCustomPhoto(dataUrl);
-      try {
-        localStorage.setItem('aouf_id_photo', dataUrl);
-      } catch {
-        // Ignore storage quota issues
-      }
-      showToast('ID Card photo updated');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const triggerCertImageUpload = (certId) => {
-    setUploadingCertId(certId);
-    certFileInputRef.current?.click();
-  };
-
-  const handleCertImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !uploadingCertId) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const updated = { ...certImages, [uploadingCertId]: reader.result };
-      setCertImages(updated);
-      try {
-        localStorage.setItem('aouf_cert_images', JSON.stringify(updated));
-      } catch {
-        // Ignore storage quota issues
-      }
-      showToast('Certificate image uploaded');
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleAddCertificate = (newCert) => {
-    const { imageUrl, ...certRecord } = newCert;
-    const updatedCerts = [...customCerts, certRecord];
+    const updatedCerts = [...customCerts, newCert];
     setCustomCerts(updatedCerts);
     try {
       localStorage.setItem('aouf_custom_certs', JSON.stringify(updatedCerts));
     } catch {
       // Ignore storage quota issues
-    }
-    if (imageUrl) {
-      const updated = { ...certImages, [certRecord.id]: imageUrl };
-      setCertImages(updated);
-      try {
-        localStorage.setItem('aouf_cert_images', JSON.stringify(updated));
-      } catch {
-        // Ignore storage quota issues
-      }
     }
     showToast('New certificate added');
   };
@@ -2740,28 +2548,6 @@ export default function App() {
       <InteractiveStarfieldBackground />
 
       {showWelcome && <WelcomeSplash onComplete={() => setShowWelcome(false)} />}
-
-      <input
-        ref={photoInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handlePhotoChange}
-        className="hidden"
-      />
-      <input
-        ref={expFileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleExpImageChange}
-        className="hidden"
-      />
-      <input
-        ref={certFileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleCertImageChange}
-        className="hidden"
-      />
 
       {/* ====================================================================
           TOP NAVIGATION BAR (FLOATING GLASS HEADER)
@@ -3091,7 +2877,7 @@ export default function App() {
       </section>
 
       {/* ====================================================================
-          CERTIFICATES SECTION (READ-ONLY FOR VISITORS, EDITABLE IN OWNER MODE)
+          CERTIFICATES SECTION
       ==================================================================== */}
       <section id="certificates" className="relative py-24 border-t border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
@@ -3120,64 +2906,47 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allCertificates.map((cert) => {
-              const uploadedImg = certImages[cert.id];
-              return (
-                <div
-                  key={cert.id}
-                  onClick={() => setSelectedCert(cert)}
-                  className="group rounded-2xl bg-[#0b101d] border border-white/10 hover:border-emerald-400/45 overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-300 shadow-xl"
-                >
-                  <div className="relative aspect-[16/10] w-full bg-[#060912] border-b border-white/10 overflow-hidden">
-                    <CertificateVisualArtwork cert={cert} imageUrl={uploadedImg} />
+            {allCertificates.map((cert) => (
+              <div
+                key={cert.id}
+                onClick={() => setSelectedCert(cert)}
+                className="group rounded-2xl bg-[#0b101d] border border-white/10 hover:border-emerald-400/45 overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-300 shadow-xl"
+              >
+                <div className="relative aspect-[16/10] w-full bg-[#060912] border-b border-white/10 overflow-hidden">
+                  <CertificateVisualArtwork cert={cert} />
 
-                    <div className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
-                      <ZoomIn className="w-3.5 h-3.5" />
-                    </div>
-
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          triggerCertImageUpload(cert.id);
-                        }}
-                        className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 border border-white/15 text-[10px] font-mono font-semibold backdrop-blur-md transition-colors cursor-pointer"
-                      >
-                        <Upload className="w-3 h-3" />
-                        <span>{uploadedImg ? 'Change Image' : 'Upload Image'}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-emerald-300">
-                        <span>{cert.issuer}</span>
-                        <span className="text-slate-500">{cert.badgeCode}</span>
-                      </div>
-                      <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors leading-snug">
-                        {cert.title}
-                      </h3>
-                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {cert.description}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/[0.08]">
-                      {cert.skills.slice(0, 3).map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2 py-0.5 rounded text-[10px] font-mono text-slate-300 bg-white/[0.04] border border-white/[0.08]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
+                    <ZoomIn className="w-3.5 h-3.5" />
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-300">
+                      <span>{cert.issuer}</span>
+                      <span className="text-slate-500">{cert.badgeCode}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors leading-snug">
+                      {cert.title}
+                    </h3>
+                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                      {cert.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/[0.08]">
+                    {cert.skills.slice(0, 3).map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-2 py-0.5 rounded text-[10px] font-mono text-slate-300 bg-white/[0.04] border border-white/[0.08]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -3237,9 +3006,6 @@ export default function App() {
 
                   <ExperienceVisualBanner
                     experience={exp}
-                    imageUrl={experienceImages[exp.id]}
-                    isOwner={isOwner}
-                    onUploadClick={triggerExpImageUpload}
                     onInspect={(item) => setSelectedExperience(item)}
                   />
 
@@ -3393,7 +3159,7 @@ export default function App() {
       </section>
 
       {/* ====================================================================
-          FOOTER — FOLLOW ME SOCIAL ICONS & COPYRIGHT (MATCHED COLOR GRADING)
+          FOOTER — FOLLOW ME SOCIAL ICONS & COPYRIGHT
       ==================================================================== */}
       <footer className="py-16 border-t border-white/[0.08] bg-[#050811] relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-cyan-500/[0.06] via-indigo-500/[0.03] to-transparent" />
@@ -3527,8 +3293,6 @@ export default function App() {
           showToast('ID Card disabled');
         }}
         onCopy={handleCopy}
-        customPhoto={customPhoto}
-        onUploadClick={triggerPhotoUpload}
       />
 
       {/* ====================================================================
@@ -3543,9 +3307,6 @@ export default function App() {
       />
       <ExperienceModal
         experience={selectedExperience}
-        imageUrl={selectedExperience ? experienceImages[selectedExperience.id] : null}
-        isOwner={isOwner}
-        onUploadClick={triggerExpImageUpload}
         onClose={() => setSelectedExperience(null)}
       />
       <AddExperienceModal
@@ -3555,9 +3316,6 @@ export default function App() {
       />
       <CertificateModal
         cert={selectedCert}
-        imageUrl={selectedCert ? certImages[selectedCert.id] : null}
-        isOwner={isOwner}
-        onUploadClick={triggerCertImageUpload}
         onClose={() => setSelectedCert(null)}
       />
       <AddCertificateModal
